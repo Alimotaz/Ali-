@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>النظام السري</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #0d0d0d;
+            color: #ffffff;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        canvas#matrix {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            opacity: 0.25;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        h1 {
+            color: #00ff66;
+            text-shadow: 0 0 10px #00ff66, 0 0 20px #00ff66;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            direction: ltr;
+            display: inline-block;
+            text-align: center;
+        }
+
+        p.subtitle {
+            color: #aaaaaa;
+            font-size: 1.1rem;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            background-color: rgba(13, 13, 13, 0.8);
+            color: #00ff66;
+            border: 2px solid #00ff66;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-family: 'Courier New', Courier, monospace;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            background-color: #00ff66;
+            color: #0d0d0d;
+            box-shadow: 0 0 15px #00ff66;
+        }
+
+        #effect-text {
+            color: #00ff66;
+            font-size: 1.2rem;
+            font-weight: bold;
+            min-height: 30px;
+            text-shadow: 0 0 5px #00ff66;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .card-box {
+            display: none;
+            margin-top: 20px;
+            background-color: rgba(21, 21, 21, 0.9);
+            padding: 25px;
+            border: 1px solid #00ff66;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0, 255, 102, 0.3);
+            text-align: center;
+            width: 100%;
+        }
+
+        .stage-title {
+            color: #00ff66;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .cipher-text {
+            color: #00e5ff;
+            font-size: 1.3rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin: 15px 0;
+            direction: ltr;
+        }
+
+        .hint {
+            color: #888;
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"] {
+            background: #000;
+            border: 1px solid #00ff66;
+            color: #00ff66;
+            padding: 10px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1rem;
+            border-radius: 4px;
+            width: 85%;
+            text-align: center;
+            margin-bottom: 15px;
+            outline: none;
+        }
+
+        #result-status {
+            margin-top: 15px;
+            font-weight: bold;
+            min-height: 24px;
+        }
+
+        .links-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .link-btn {
+            width: 100%;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="matrix"></canvas>
+
+    <div class="container">
+        <h1>𝘼𝙡𝙞𝙈𝙤𝙩𝙖𝙯 𝙎𝙮𝙨𝙩𝙚𝙢</h1>
+        <p class="subtitle">مرحباً بك في القاعدة الرقمية. اضغط للوصول للتحدي.</p>
+
+        <button class="btn" id="start-btn" onclick="startProcess()">فك الشفرة</button>
+
+        <div id="effect-text"></div>
+
+        <div id="puzzle-box" class="card-box">
+            <div id="stage-indicator" class="stage-title">[ المرحلة 1 من 2 ]</div>
+            <p id="puzzle-desc" style="font-size: 0.95rem;">فك النص المشفّر التالي للوصول للنظام:</p>
+            
+            <div id="cipher-display" class="cipher-text">KHOOR ZRUOG</div>
+            <div id="hint-display" class="hint">💡 تلميح: شفرة قيصر (إرجاع كل حرف 3 خطوات للخلف).</div>
+
+            <input type="text" id="user-input" placeholder="اكتب الحل هنا (English)..." autocomplete="off">
+            <br>
+            <button class="btn" onclick="checkAnswer()">إرسال الحل</button>
+
+            <div id="result-status"></div>
+        </div>
+
+        <div id="success-box" class="card-box">
+            <div class="stage-title" style="color: #00e5ff;">[ تم اختراق النظام بنجاح ]</div>
+            <p style="margin-top: 10px;">أهلاً بك في الخادم الرئيسي. اختر وجهتك التالية:</p>
+            
+            <div class="links-container">
+                <a href="https://www.tiktok.com/@sounds15089?_r=1&_t=ZS-98h3C0d9jRX" target="_blank" class="btn link-btn">🎥 معرض الفيديوهات والمشاريع</a>
+                <a href="https://wa.me/201014229235" target="_blank" class="btn link-btn">⚡ التواصل المباشر (واتساب)</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('matrix');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        const katakana = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*+=-/\\';
+        const fontSize = 16;
+        let columns = Math.floor(canvas.width / fontSize);
+        let rainDrops = Array(columns).fill(1);
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(13, 13, 13, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#00ff66';
+            ctx.font = fontSize + 'px monospace';
+
+            for (let i = 0; i < rainDrops.length; i++) {
+                const text = katakana.charAt(Math.floor(Math.random() * katakana.length));
+                ctx.fillText(text, i * fontSize, rainDrops[i] * fontSize);
+
+                if (rainDrops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    rainDrops[i] = 0;
+                }
+                rainDrops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 30);
+
+        let currentStage = 1;
+        const puzzles = {
+            1: {
+                cipher: "KHOOR ZRUOG",
+                hint: "💡 تلميح: شفرة قيصر (إرجاع كل حرف 3 خطوات للخلف في الإنجليزية).",
+                answer: "HELLO WORLD"
+            },
+            2: {
+                cipher: ".... . .-.. .-.. ---",
+                hint: "💡 تلميح: شفرة مورس (Morse Code) تعبر عن كلمة واحدة بالإنجليزية.",
+                answer: "HELLO"
+            }
+        };
+
+        const initialMessage = "> جاري فك التشفير واستدعاء النظام...";
+        const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*+=-/\\";
+        let interval = null;
+
+        function startProcess() {
+            document.getElementById("start-btn").style.display = "none";
+            const effectDiv = document.getElementById("effect-text");
+            let iteration = 0;
+
+            clearInterval(interval);
+
+            interval = setInterval(() => {
+                effectDiv.innerText = initialMessage
+                    .split("")
+                    .map((letter, index) => {
+                        if (index < iteration) {
+                            return initialMessage[index];
+                        }
+                        return characters[Math.floor(Math.random() * characters.length)];
+                    })
+                    .join("");
+
+                if (iteration >= initialMessage.length) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        effectDiv.style.display = "none";
+                        document.getElementById("puzzle-box").style.display = "block";
+                        loadStage(1);
+                    }, 500);
+                }
+
+                iteration += 1 / 3;
+            }, 30);
+        }
+
+        function loadStage(stageNum) {
+            currentStage = stageNum;
+            const p = puzzles[stageNum];
+            document.getElementById("stage-indicator").innerText = `[ المرحلة ${stageNum} من 2 ]`;
+            document.getElementById("cipher-display").innerText = p.cipher;
+            document.getElementById("hint-display").innerText = p.hint;
+            document.getElementById("user-input").value = "";
+            document.getElementById("result-status").innerText = "";
+        }
+
+        function checkAnswer() {
+            const userInput = document.getElementById("user-input").value.trim().toUpperCase();
+            const statusDiv = document.getElementById("result-status");
+            const currentAnswer = puzzles[currentStage].answer;
+
+            if (userInput === currentAnswer) {
+                statusDiv.style.color = "#00ff66";
+                if (currentStage === 1) {
+                    statusDiv.innerText = "> إجابة صحيحة! جاري الانتقال للمرحلة التالية...";
+                    setTimeout(() => {
+                        loadStage(2);
+                    }, 1200);
+                } else {
+                    statusDiv.innerText = "> تم فك جميع الشفرات بنجاح!";
+                    setTimeout(() => {
+                        document.getElementById("puzzle-box").style.display = "none";
+                        document.getElementById("success-box").style.display = "block";
+                    }, 1200);
+                }
+            } else {
+                statusDiv.style.color = "#ff3333";
+                statusDiv.innerText = "> خطأ في الشفرة! حاول مرة أخرى.";
+            }
+        }
+    </script>
+
+</body>
+</html>
